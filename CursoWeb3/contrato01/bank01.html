@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DApp - Carteira Inteligente</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f6f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+    }
+    h1 {
+      color: #2d3436;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 400px;
+      margin-top: 20px;
+    }
+    input {
+      width: 95%;
+      padding: 8px;
+      margin-top: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: #0984e3;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #74b9ff;
+    }
+    .output {
+      background: #ecf0f1;
+      border-radius: 6px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 0.9em;
+      color: #2d3436;
+      word-wrap: break-word;
+    }
+    .wallet {
+      background: #dfe6e9;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9em;
+      color: #2d3436;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Carteira Inteligente (DApp)</h1>
+
+  <div class="card">
+    <button onclick="connectWallet()">🔗 Conectar Carteira</button>
+    <div id="wallet" class="wallet">Carteira: não conectada</div>
+  </div>
+
+  <div class="card">
+    <h3>💰 Depositar no contrato</h3>
+    <input type="number" id="valorDeposito" placeholder="Valor em ETH">
+    <button onclick="depositar()">Depositar</button>
+  </div>
+
+  <div class="card">
+    <h3>📤 Transferir ETH</h3>
+    <input type="text" id="destinatario" placeholder="Endereço do destinatário">
+    <input type="number" id="valorTransferencia" placeholder="Valor em ETH">
+    <button onclick="transferir()">Transferir</button>
+  </div>
+
+  <div class="card">
+    <h3>📊 Informações do Contrato</h3>
+    <button onclick="verSaldo()">Ver saldo</button>
+    <div id="saldo" class="output"></div>
+    <button onclick="verDono()">Ver dono</button>
+    <div id="dono" class="output"></div>
+  </div>
+
+  <script>
+    // ---------------- ABI ----------------
+    const ABI = [
+      {
+        "inputs": [],
+        "name": "depositar",
+        "outputs": [],
+        "stateMutability": "payable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {"internalType": "address payable","name": "destinatario","type": "address"},
+          {"internalType": "uint256","name": "valor","type": "uint256"}
+        ],
+        "name": "transferirPara",
+        "outputs": [],
+        "stateMutability": "payable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "dono",
+        "outputs": [{"internalType": "address","name": "","type": "address"}],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "saldoDoContrato",
+        "outputs": [{"internalType": "uint256","name": "","type": "uint256"}],
+        "stateMutability": "view",
+        "type": "function"
+      }
+    ];
+
+    // ⚙️ Substitua pelo endereço do seu contrato
+    const contractAddress = "0xed0c3a19f5b46d3E740AEC64f507a1A5b8d62fDA";
+
+    let web3;
+    let contract;
+    let userAccount;
+
+    // ---------------- Conectar Carteira ----------------
+    async function connectWallet() {
+      if (window.ethereum) {
+        web3 = new Web3(window.ethereum);
+        await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const accounts = await web3.eth.getAccounts();
+        userAccount = accounts[0];
+        contract = new web3.eth.Contract(ABI, contractAddress);
+        document.getElementById("wallet").innerText = "Carteira: " + userAccount;
+      } else {
+        alert("Instale a MetaMask para usar este DApp!");
+      }
+    }
+
+    // ---------------- Depositar ----------------
+    async function depositar() {
+      if (!contract || !userAccount) return alert("Conecte sua carteira primeiro!");
+      const valorEth = document.getElementById("valorDeposito").value;
+      if (!valorEth || valorEth <= 0) return alert("Digite um valor válido em ETH!");
+      const valorWei = web3.utils.toWei(valorEth, "ether");
+
+      try {
+        await contract.methods.depositar().send({ from: userAccount, value: valorWei });
+        alert("Depósito realizado com sucesso!");
+        verSaldo();
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao depositar!");
+      }
+    }
+
+    // ---------------- Transferir ----------------
+    async function transferir() {
+      if (!contract || !userAccount) return alert("Conecte sua carteira primeiro!");
+      const destinatario = document.getElementById("destinatario").value;
+      const valorEth = document.getElementById("valorTransferencia").value;
+      if (!destinatario || !valorEth || valorEth <= 0) return alert("Preencha os campos corretamente!");
+
+      const valorWei = web3.utils.toWei(valorEth, "ether");
+      try {
+        await contract.methods.transferirPara(destinatario, valorWei).send({ from: userAccount, value: valorWei });
+        alert("Transferência enviada!");
+        verSaldo();
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao transferir!");
+      }
+    }
+
+    // ---------------- Ver Saldo ----------------
+    async function verSaldo() {
+      if (!contract) return alert("Conecte sua carteira primeiro!");
+      try {
+        const saldo = await contract.methods.saldoDoContrato().call();
+        const saldoEth = web3.utils.fromWei(saldo, "ether");
+        document.getElementById("saldo").innerText = `Saldo do contrato: ${saldoEth} ETH`;
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao obter saldo!");
+      }
+    }
+
+    // ---------------- Ver Dono ----------------
+    async function verDono() {
+      if (!contract) return alert("Conecte sua carteira primeiro!");
+      try {
+        const owner = await contract.methods.dono().call();
+        document.getElementById("dono").innerText = `Endereço do dono: ${owner}`;
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao obter dono!");
+      }
+    }
+  </script>
+</body>
+</html>

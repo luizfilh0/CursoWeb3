@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DApp - Registro de Nome</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0;
+      padding: 2rem;
+    }
+    h1 {
+      color: #2f3640;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 360px;
+      margin-top: 20px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background-color: #0984e3;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+    }
+    button:hover {
+      background-color: #74b9ff;
+    }
+    .output {
+      background: #ecf0f1;
+      padding: 8px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 0.9em;
+      color: #2d3436;
+      word-wrap: break-word;
+    }
+  </style>
+
+  <script>
+    async function init() {
+    if (window.ethereum) {
+        web3 = new Web3(window.ethereum);
+        await window.ethereum.request({ method: 'eth_requestAccounts' }); // 🔹 Solicita conexão com a carteira
+        const accounts = await web3.eth.getAccounts();
+        userAccount = accounts[0];
+        contract = new web3.eth.Contract(ABI, contractAddress);
+        console.log("Conectado:", userAccount);
+    } else {
+        alert("Instale a MetaMask para usar este DApp!");
+    }
+    }
+  </script>
+</head>
+<body>
+  <h1>🦊 Registro de Nome (DApp) 🤖</h1>
+
+  <div class="card">
+    <h3>☑️ Registrar Nome</h3>
+    <input type="text" id="nomeInput" placeholder="Digite seu nome" />
+    <button onclick="registrarNome()">Registrar</button>
+  </div>
+
+  <div class="card">
+    <h3>🔎 Consultar Nome</h3>
+    <input type="text" id="enderecoInput" placeholder="Endereço (0x...)" />
+    <button onclick="consultarNome()">Consultar</button>
+    <div id="resultado" class="output"></div>
+  </div>
+
+  <script>
+    const ABI = [
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "nm",
+				"type": "string"
+			}
+		],
+		"name": "registrarNome",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "address",
+				"name": "a",
+				"type": "address"
+			}
+		],
+		"name": "consultarNome",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+];
+
+    // 👉 Substitua pelo endereço real do contrato
+    const contractAddress = "0x5f982E7Cca0CA6f7421d201D41c67240Da7c7808";
+
+    let web3;
+    let contract;
+    let userAccount;
+
+    async function init() {
+      if (window.ethereum) {
+        web3 = new Web3(window.ethereum);
+        await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const accounts = await web3.eth.getAccounts();
+        userAccount = accounts[0];
+        contract = new web3.eth.Contract(ABI, contractAddress);
+        console.log("Conectado:", userAccount);
+      } else {
+        alert("Instale a MetaMask para usar este DApp 🦊");
+      }
+    }
+
+    async function registrarNome() {
+      const nome = document.getElementById("nomeInput").value;
+      if (!nome) return alert("Digite um nome!");
+      try {
+        await contract.methods.registrarNome(nome).send({ from: userAccount });
+        alert("Nome registrado com sucesso ☑️");
+      } catch (error) {
+        console.error(error);
+        alert("Erro ao registrar nome ❌");
+      }
+    }
+
+    async function consultarNome() {
+      const endereco = document.getElementById("enderecoInput").value;
+      if (!endereco) return alert("Digite um endereço!");
+      try {
+        const nome = await contract.methods.consultarNome(endereco).call();
+        document.getElementById("resultado").innerText =
+          nome ? `Nome: ${nome} 👍` : "Nenhum nome registrado para este endereço 🤨";
+      } catch (error) {
+        console.error(error);
+        alert("Erro ao consultar nome 😭");
+      }
+    }
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>

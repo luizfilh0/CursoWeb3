@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DApp - Cadastro de Usuários</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      color: #2d3436;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 400px;
+      margin-top: 20px;
+    }
+    input {
+      width: 95%;
+      padding: 8px;
+      margin-top: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: #0984e3;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #74b9ff;
+    }
+    .output {
+      background: #ecf0f1;
+      border-radius: 6px;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 0.9em;
+      color: #2d3436;
+      word-wrap: break-word;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .user {
+      padding: 6px;
+      border-bottom: 1px solid #ccc;
+    }
+    .user:last-child {
+      border-bottom: none;
+    }
+    .wallet {
+      background: #dfe6e9;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.9em;
+      color: #2d3436;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔎 Cadastro de Usuários (DApp)</h1>
+
+  <div class="card">
+    <button onclick="connectWallet()">🔗 Conectar Carteira 🦊</button>
+    <div id="wallet" class="wallet">Carteira: não conectada</div>
+  </div>
+
+  <div class="card">
+    <h3>☑️ Cadastrar Usuário</h3>
+    <input type="text" id="nome" placeholder="Nome do usuário" />
+    <button onclick="cadastrarUsuario()">Cadastrar</button>
+  </div>
+
+  <div class="card">
+    <h3>📋 Listar Usuários</h3>
+    <button onclick="listarUsuarios()">Atualizar Lista</button>
+    <div id="lista" class="output"></div>
+  </div>
+
+  <div class="card">
+    <h3>🗑️ Remover Usuário</h3>
+    <input type="number" id="idRemover" placeholder="ID do usuário (0,1,2...)" />
+    <button onclick="removerUsuario()">Remover</button>
+  </div>
+
+  <script>
+    // ----------------- ABI e Configuração -----------------
+    const ABI = [
+      {
+        "inputs": [{"internalType": "string","name": "_nome","type": "string"}],
+        "name": "cadastrarUsuario",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [{"internalType": "uint256","name": "_id","type": "uint256"}],
+        "name": "removerusuario",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "listarUsuarios",
+        "outputs": [
+          {
+            "components": [
+              {"internalType": "address","name": "endereco","type": "address"},
+              {"internalType": "string","name": "nome","type": "string"}
+            ],
+            "internalType": "struct CadastroUsuarios.Cadastro[]",
+            "name": "",
+            "type": "tuple[]"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      }
+    ];
+
+    // ⚙️ Substitua pelo endereço do seu contrato
+    const contractAddress = "0x9cfBd64DCe9FcD420E017399644F010551abB286";
+
+    let web3;
+    let contract;
+    let userAccount;
+
+    // ----------------- Conectar Carteira -----------------
+    async function connectWallet() {
+      if (window.ethereum) {
+        web3 = new Web3(window.ethereum);
+        await window.ethereum.request({ method: 'eth_requestAccounts' });
+        const accounts = await web3.eth.getAccounts();
+        userAccount = accounts[0];
+        contract = new web3.eth.Contract(ABI, contractAddress);
+        document.getElementById("wallet").innerText = "Carteira: " + userAccount;
+      } else {
+        alert("Instale a MetaMask para usar este DApp!");
+      }
+    }
+
+    // ----------------- Cadastrar Usuário -----------------
+    async function cadastrarUsuario() {
+      if (!contract || !userAccount) return alert("Conecte sua carteira primeiro!");
+      const nome = document.getElementById("nome").value.trim();
+      if (!nome) return alert("Digite um nome!");
+      try {
+        await contract.methods.cadastrarUsuario(nome).send({ from: userAccount });
+        alert("Usuário cadastrado com sucesso! ☑️");
+        listarUsuarios();
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao cadastrar usuário!");
+      }
+    }
+
+    // ----------------- Listar Usuários -----------------
+    async function listarUsuarios() {
+      if (!contract) return alert("Conecte sua carteira primeiro!");
+      try {
+        const usuarios = await contract.methods.listarUsuarios().call();
+        const lista = document.getElementById("lista");
+        lista.innerHTML = "";
+
+        if (usuarios.length === 0) {
+          lista.innerHTML = "<em>Nenhum usuário cadastrado.</em>";
+          return;
+        }
+
+        usuarios.forEach((u, i) => {
+          const div = document.createElement("div");
+          div.className = "user";
+          div.innerHTML = `<strong>ID:</strong> ${i}<br><strong>Nome:</strong> ${u.nome}<br><strong>Endereço:</strong> ${u.endereco}`;
+          lista.appendChild(div);
+        });
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao listar usuários!");
+      }
+    }
+
+    // ----------------- Remover Usuário -----------------
+    async function removerUsuario() {
+      if (!contract || !userAccount) return alert("Conecte sua carteira primeiro!");
+      const id = document.getElementById("idRemover").value;
+      if (id === "") return alert("Informe o ID do usuário!");
+      try {
+        await contract.methods.removerusuario(id).send({ from: userAccount });
+        alert("Usuário removido com sucesso! ☑️");
+        listarUsuarios();
+      } catch (err) {
+        console.error(err);
+        alert("Erro ao remover usuário!");
+      }
+    }
+  </script>
+</body>
+</html>

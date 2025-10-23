@@ -1,0 +1,19 @@
+{
+    "name": "Luf! Coin",
+    "description" : "Este é um NFT da Luf!",
+    "image" : "https://coffee-historical-horse-406.mypinata.cloud/ipfs/bafybeib2eu6v7a46pmaorvwua3diji3r5nsbxdgw6gpps3au2ju2iojb4a",
+    "attributes" : [
+        {
+            "trait_type" : "Rede",
+            "value" : "Arbitrum Sepolia"
+        },
+        {
+            "trait_type" : "Criado por",
+            "value" : "Luiz Filho"
+        },
+        {
+            "trait_type" : "Categoria",
+            "value" : "Arte Digital"
+        }
+    ]
+}

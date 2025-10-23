@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Raposa que segue o cursor</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#ff7a18;
+      --accent-dark:#c65b10;
+      --white:#fff;
+      --shadow: 0 8px 24px rgba(2,6,23,0.6);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg,var(--bg),#081022);
+      color:var(--white);
+      font-family:Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    .stage{
+      width:420px;
+      height:420px;
+      background:linear-gradient(180deg,var(--card),#081426);
+      border-radius:20px;
+      padding:18px;
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+    }
+
+    h1{
+      font-size:18px;
+      margin:0;
+      letter-spacing:0.2px;
+      color:#dce7ff;
+    }
+    p{
+      margin:0;
+      font-size:12px;
+      color:#9fb0d6;
+    }
+
+    /* container da raposa */
+    .fox-wrap{
+      width:260px;
+      height:260px;
+      position:relative;
+      perspective:1000px;
+      user-select:none;
+    }
+
+    /* SVG styling */
+    svg{
+      width:100%;
+      height:100%;
+      display:block;
+      overflow:visible;
+      cursor:none; /* esconde cursor para efeito */
+    }
+
+    /* pequenas sombras e transições */
+    .shadow{
+      filter: drop-shadow(0 8px 20px rgba(2,6,23,0.7));
+    }
+
+    /* info pequeno no bottom */
+    .hint{
+      margin-top:8px;
+      font-size:12px;
+      color:#9fb0d6;
+    }
+
+    /* responsive */
+    @media (max-width:460px){
+      .stage{ width:320px; height:420px; padding:12px; }
+      .fox-wrap{ width:220px; height:220px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" aria-live="polite">
+    <h1>Raposa (segue o cursor)</h1>
+    <p>Move o cursor — a cabeça aponta, o corpo segue suavemente.</p>
+
+    <div class="fox-wrap" id="foxWrap" aria-label="Raposa animada">
+      <!-- SVG da raposa - formas geométricas para visual moderno -->
+      <svg id="foxSVG" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="false">
+        <g id="foxGroup" transform="translate(150,150)">
+          <!-- sombra do corpo -->
+          <ellipse class="shadow" cx="0" cy="120" rx="70" ry="18" fill="rgba(0,0,0,0.22)"></ellipse>
+
+          <!-- corpo (grupo para rotacionar levemente) -->
+          <g id="body" transform="translate(0,40)">
+            <!-- corpo base -->
+            <path d="M-80,0 L80,0 C70,80 10,110 -60,110 C-120,110 -100,40 -80,0 Z"
+              fill="#ff8b38" stroke="#c65b10" stroke-width="2" />
+            <!-- barriga -->
+            <path d="M-40,30 C0,20 40,25 50,60 C18,70 -20,78 -50,60 C-60,52 -48,35 -40,30 Z"
+              fill="#ffd7b2" />
+          </g>
+
+          <!-- cabeça (pivot) -->
+          <g id="head" transform="translate(70,-20)">
+            <!-- face principal -->
+            <path id="face" d="M-50,-10 L50,-10 L30,60 L-30,60 Z"
+              fill="#ff8b38" stroke="#c65b10" stroke-width="2" />
+            <!-- branco do focinho -->
+            <path d="M-10,10 L10,10 L0,45 Z" fill="#fff2e6" />
+            <!-- nariz -->
+            <circle id="nose" cx="0" cy="48" r="3.6" fill="#322623" />
+            <!-- olho esquerdo -->
+            <ellipse id="eyeL" cx="-20" cy="15" rx="4" ry="6" fill="#231815" />
+            <!-- olho direito -->
+            <ellipse id="eyeR" cx="10" cy="15" rx="4" ry="6" fill="#231815" />
+            <!-- orelhas -->
+            <g id="ears">
+              <path d="M-50,-10 L-70,-55 L-30,-20 Z" fill="#ff8b38" stroke="#c65b10" stroke-width="2"/>
+              <path d="M50,-10 L70,-55 L30,-20 Z" fill="#ff8b38" stroke="#c65b10" stroke-width="2"/>
+              <path d="M-60,-28 L-68,-48 L-48,-33 Z" fill="#fff2e6" opacity="0.95"/>
+              <path d="M60,-28 L68,-48 L48,-33 Z" fill="#fff2e6" opacity="0.95"/>
+            </g>
+            <!-- detalhe geométrico (facetas) -->
+            <g opacity="0.07" transform="translate(0,0) rotate(0)">
+              <path d="M-50,-10 L-10,10 L-30,40 Z" fill="#000"/>
+              <path d="M50,-10 L10,10 L30,40 Z" fill="#000"/>
+            </g>
+          </g>
+
+          <!-- cauda -->
+          <g id="tail" transform="translate(-90,20)">
+            <path d="M-10,0 C50,-10 90,10 110,40 C80,28 60,60 10,60 C-10,40 -20,20 -10,0 Z"
+              fill="#ff8b38" stroke="#c65b10" stroke-width="2" />
+            <path d="M30,20 C70,10 95,32 95,32 C80,22 60,38 30,20 Z" fill="#fff2e6" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hint">Dica: abra em tela cheia para ver o efeito completo.</div>
+  </div>
+
+  <script>
+    // ---------- Setup ----------
+    const foxWrap = document.getElementById('foxWrap');
+    const svg = document.getElementById('foxSVG');
+    const head = document.getElementById('head');
+    const body = document.getElementById('body');
+    const tail = document.getElementById('tail');
+    const foxGroup = document.getElementById('foxGroup');
+
+    // posição atual "animada"
+    let state = {
+      mouseX: 0,
+      mouseY: 0,
+      headAngle: 0,
+      headTargetAngle: 0,
+      bodyAngle: 0,
+      tailAngle: 0,
+      foxPos: { x: 0, y: 0 }
+    };
+
+    // pega bbox do SVG para converter coords do cursor
+    function getSvgPoint(clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      // converte para coordenadas do viewBox centrado (nosso grupo está em 150,150)
+      const x = ((clientX - rect.left) / rect.width) * 300;
+      const y = ((clientY - rect.top) / rect.height) * 300;
+      return { x, y };
+    }
+
+    // util: linear interpolation
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    // util: clamp
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    // captura movimento do mouse
+    window.addEventListener('mousemove', (e) => {
+      const p = getSvgPoint(e.clientX, e.clientY);
+      state.mouseX = p.x - 150; // relativo ao centro do group
+      state.mouseY = p.y - 150;
+    });
+
+    // também responde a touch para mobile
+    window.addEventListener('touchmove', (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const t = e.touches[0];
+      const p = getSvgPoint(t.clientX, t.clientY);
+      state.mouseX = p.x - 150;
+      state.mouseY = p.y - 150;
+    }, { passive: true });
+
+    // calcula ângulo alvo da cabeça baseado na posição do cursor
+    function updateTargetAngles() {
+      // ângulo em radianos, invertendo Y pois coord SVG é para baixo
+      const angle = Math.atan2(state.mouseY + 20, state.mouseX - 70); // ajusta centro da cabeça
+      // converte para deg e limita amplitude
+      const deg = angle * 180 / Math.PI;
+      // limita para -40..40 graus para não virar demais
+      state.headTargetAngle = clamp(deg, -40, 40);
+    }
+
+    // animação principal
+    function animate() {
+      updateTargetAngles();
+
+      // suaviza o movimento da cabeça (easing)
+      state.headAngle = lerp(state.headAngle, state.headTargetAngle, 0.18);
+
+      // corpo vira menos que a cabeça (sutileza)
+      state.bodyAngle = lerp(state.bodyAngle, state.headAngle * 0.32, 0.08);
+
+      // cauda balança com atraso e mais amplitude
+      state.tailAngle = lerp(state.tailAngle, state.headAngle * -0.8, 0.06);
+
+      // aplica transform no DOM
+      head.setAttribute('transform', `translate(70,-20) rotate(${state.headAngle})`);
+      body.setAttribute('transform', `translate(0,40) rotate(${state.bodyAngle})`);
+      tail.setAttribute('transform', `translate(-90,20) rotate(${state.tailAngle})`);
+
+      // leve movimento de "posição" do grupo para acompanhar cursor (pequeno)
+      const groupTx = lerp(0, clamp(state.mouseX * 0.06, -18, 18), 0.06);
+      const groupTy = lerp(0, clamp(state.mouseY * 0.04, -12, 12), 0.06);
+      foxGroup.setAttribute('transform', `translate(${150 + groupTx},${150 + groupTy})`);
+
+      requestAnimationFrame(animate);
+    }
+
+    // começa a animação
+    requestAnimationFrame(animate);
+
+    // acessibilidade: mostra posição do cursor para leitores (opcional)
+    // Não necessário, mas mantemos o elemento com aria-live para informar ação.
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Consultar Nome (sem carteira)</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+</head>
+<body>
+  <h2>Consultar Nome no Contrato</h2>
+
+  <input id="endereco" placeholder="Endereço (0x...)" size="45">
+  <button onclick="consultar()">Consultar</button>
+
+  <p id="resultado"></p>
+
+  <script>
+    const ABI = [
+      {
+        "inputs": [{"internalType": "address","name": "a","type": "address"}],
+        "name": "consultarNome",
+        "outputs": [{"internalType": "string","name":"","type":"string"}],
+        "stateMutability": "view",
+        "type": "function"
+      }
+    ];
+
+    // Endereço do contrato
+    const contractAddress = "0xSEU_CONTRATO";
+
+    // Provedor público (substitua pelo seu endpoint da Infura, Alchemy etc.)
+    const providerUrl = "https://eth-sepolia.g.alchemy.com/v2/SUA_CHAVE_AQUI";
+
+    const web3 = new Web3(new Web3.providers.HttpProvider(providerUrl));
+    const contract = new web3.eth.Contract(ABI, contractAddress);
+
+    async function consultar() {
+      const addr = document.getElementById("endereco").value;
+      try {
+        const nome = await contract.methods.consultarNome(addr).call();
+        document.getElementById("resultado").innerText =
+          nome ? `Nome: ${nome}` : "Nenhum nome encontrado para este endereço.";
+      } catch (err) {
+        console.error(err);
+        document.getElementById("resultado").innerText = "Erro na consulta.";
+      }
+    }
+  </script>
+</body>
+</html>
